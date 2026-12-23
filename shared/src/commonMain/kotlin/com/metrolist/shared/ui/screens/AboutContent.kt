@@ -240,7 +240,7 @@ data class AboutCommunityLink(
 
 val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
-        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://instagram.com/hgz-dev"),
+        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://instagram.com/hgz_dev"),
         AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/nymosskz"),
         AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/nymosskz/Metrolist"),
     )
