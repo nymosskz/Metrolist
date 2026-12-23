@@ -108,7 +108,7 @@ fun AppIconSelectorDialog(
     }
     // The Palestine styles appear next to the Palestine icon once it is tapped.
     val palestineStyles = remember(availableIcons) { availableIcons.filter { it.isPalestineVariant } }
-        val mainIcons = remember(availableIcons) { availableIcons.filterNot { it.name.startsWith("PALESTINE") } }
+    val mainIcons = remember(availableIcons) { availableIcons.filterNot { it.name.startsWith("PALESTINE") } }
     var palestineExpanded by remember(currentIcon, availableIcons) {
         mutableStateOf(
             palestineStyles.isNotEmpty() &&
