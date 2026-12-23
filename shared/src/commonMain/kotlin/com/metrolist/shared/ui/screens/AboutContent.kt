@@ -240,9 +240,9 @@ data class AboutCommunityLink(
 
 val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
-        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
-        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
-        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/MetrolistGroup/Metrolist"),
+        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://instagram.com/hgz-dev"),
+        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/nymosskz"),
+        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/nymosskz/Metrolist"),
     )
 
 val aboutLicenseLink: AboutCommunityLink =
@@ -289,7 +289,7 @@ data class AboutScreenText(
 
     fun communityLabel(kind: AboutCommunityLinkKind): String =
         when (kind) {
-            AboutCommunityLinkKind.DISCORD -> discord
+            AboutCommunityLinkKind.DISCORD -> "Instagram"
             AboutCommunityLinkKind.TELEGRAM -> telegram
             AboutCommunityLinkKind.REPOSITORY -> github
             AboutCommunityLinkKind.LICENSE -> license
@@ -307,7 +307,7 @@ internal fun CommunitySection(
                 PlayerMenuAction(
                     icon =
                         when (link.kind) {
-                            AboutCommunityLinkKind.DISCORD -> MetrolistIconsBrand.Discord
+                            AboutCommunityLinkKind.DISCORD -> MetrolistIcons.Outlined.Image
                             AboutCommunityLinkKind.TELEGRAM -> MetrolistIconsBrand.Telegram
                             AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
                             AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
