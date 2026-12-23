@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "HGZ Music" -->
+<!-- Imported from the official HGZ Music Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Top bar -->
     <!-- Home -->
@@ -125,7 +125,7 @@
     <string name="upload_unsupported_type">Unsupported file type. Use mp3, m4a, wma, flac, or ogg.</string>
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_palette_style_summary">Change how the app combines generated theme colours</string>
-    <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps</string>
+    <string name="settings_stop_on_close_summary">Stop playback when HGZ Music is swiped out of recent apps</string>
     <string name="settings_resume_prompt_summary">Ask before resuming the saved queue when the app starts</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
