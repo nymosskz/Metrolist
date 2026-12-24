@@ -7,6 +7,8 @@
 
 package com.metrolist.shared.ui.theme
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -146,6 +148,8 @@ fun themeColorScheme(
     val contrast = contrastLevel.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
     val style = resolvePaletteStyle(paletteStyle, seed ?: DefaultThemeColor, seedFromArtwork)
     val scheme = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
+    val custom = seed != null && seed != DefaultThemeColor && !seedFromArtwork
+    if (custom && !Settings.shared.materialYouEnabled) return scheme.withExactColor(seed!!, isDark)
     if (seed == DefaultThemeColor || scheme.isLegible(isDark)) return scheme
     Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
     return generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
@@ -338,4 +342,36 @@ fun rememberArtworkSeedColor(url: String?): Color? {
             }
     }
     return color
+}
+
+private fun textOn(color: Color): Color = if (color.luminance() > 0.18f) Color.Black else Color.White
+
+// Usa la variante elegida tal cual en botones, mini reproductor y fondos
+private fun ColorScheme.withExactColor(
+    color: Color,
+    isDark: Boolean,
+): ColorScheme {
+    val accent =
+        when {
+            isDark && color.luminance() < 0.2f -> lerp(color, Color.White, 0.4f)
+            !isDark && color.luminance() > 0.35f -> lerp(color, Color.Black, 0.4f)
+            else -> color
+        }
+    val soft = lerp(color, surface, 0.3f)
+
+    fun tint(base: Color) = lerp(base, color, 0.14f)
+    return copy(
+        primary = accent,
+        onPrimary = textOn(accent),
+        primaryContainer = color,
+        onPrimaryContainer = textOn(color),
+        secondaryContainer = soft,
+        onSecondaryContainer = textOn(soft),
+        surface = tint(surface),
+        background = tint(background),
+        surfaceContainerLow = tint(surfaceContainerLow),
+        surfaceContainer = tint(surfaceContainer),
+        surfaceContainerHigh = tint(surfaceContainerHigh),
+        surfaceContainerHighest = tint(surfaceContainerHighest),
+    )
 }
