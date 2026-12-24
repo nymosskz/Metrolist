@@ -2090,7 +2090,6 @@ fun MobileApp(
                 )
             }
 
-            SupportPrompt()
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(
