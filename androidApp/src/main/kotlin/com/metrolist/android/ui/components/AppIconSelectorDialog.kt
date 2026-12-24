@@ -108,7 +108,7 @@ fun AppIconSelectorDialog(
     }
     // The Palestine styles appear next to the Palestine icon once it is tapped.
     val palestineStyles = remember(availableIcons) { availableIcons.filter { it.isPalestineVariant } }
-    val mainIcons = remember(availableIcons) { availableIcons.filterNot { it.name.startsWith("PALESTINE") } }
+    val mainIcons = remember(availableIcons) { listOf(AppIcon.ORIGINAL, AppIcon.PLUS, AppIcon.ZENITH_WHITE, AppIcon.ZENITH_BLACK, AppIcon.PINK_SASS, AppIcon.MIDNIGHT_BLUE, AppIcon.ELECTRIC_LIME, AppIcon.EMBER, AppIcon.DEEP_TEAL, AppIcon.LAVENDER, AppIcon.GRAPE, AppIcon.AURUM_DARK, AppIcon.AURUM_LIGHT, AppIcon.HAZE_DARK).filter { it in availableIcons } }
     var palestineExpanded by remember(currentIcon, availableIcons) {
         mutableStateOf(
             palestineStyles.isNotEmpty() &&

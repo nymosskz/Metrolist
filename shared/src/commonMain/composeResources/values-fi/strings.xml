@@ -450,7 +450,7 @@
     <string name="appearance_theme">Teema</string>
     <string name="appearance_style">Tyyli</string>
     <string name="appearance_app_icon">Sovelluskuvake</string>
-    <string name="appearance_app_icon_credit">Vaihtoehtoiset kuvakkeet ovat luoneet Kayé (@thy_k) ja Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Iconos de HGZ Music</string>
     <string name="material_you_description">Luo Material-väripaletti</string>
     <string name="song_artwork_colors">Käytä kappaleen kansikuvan värejä</string>
     <string name="song_artwork_colors_description">Korvaa sovelluksen värit nykyisen kappaleen kannen väreillä, kun mahdollista</string>

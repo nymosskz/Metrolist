@@ -433,7 +433,7 @@
     <string name="appearance_theme">Chủ đề</string>
     <string name="appearance_style">Kiểu</string>
     <string name="appearance_app_icon">Biểu tượng ứng dụng</string>
-    <string name="appearance_app_icon_credit">Biểu tượng tương tự bởi Kayé (@thy_k) và Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Iconos de HGZ Music</string>
     <string name="material_you_description">Dùng bảng màu Material được tạo tự động</string>
     <string name="song_artwork_colors">Màu từ ảnh bìa bài hát</string>
     <string name="song_artwork_colors_description">Ghi đè màu ứng dụng bằng ảnh bìa bài hát hiện tại khi có sẵn</string>

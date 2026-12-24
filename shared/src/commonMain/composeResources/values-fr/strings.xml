@@ -462,7 +462,7 @@
     <string name="appearance_theme">Thème</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_app_icon">Icône de l'application</string>
-    <string name="appearance_app_icon_credit">Icônes alternatives créées par Kayé (@thy_k) et Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Iconos de HGZ Music</string>
     <string name="material_you_description">Utilise la palette de couleurs Material You</string>
     <string name="song_artwork_colors">Couleurs tirées des pochettes</string>
     <string name="song_artwork_colors_description">Utilise les couleurs de la pochette du titre en cours au lieu des couleurs par défaut</string>
@@ -477,9 +477,9 @@
     <string name="theme_palette_fruit_salad">Salade de fruits</string>
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutre</string>
-    <string name="app_icon_aurum_dark"></string>
-    <string name="app_icon_aurum_light"></string>
-    <string name="app_icon_haze_dark"></string>
+    <string name="app_icon_aurum_dark">Neón</string>
+    <string name="app_icon_aurum_light">Arcoíris</string>
+    <string name="app_icon_haze_dark">Oro</string>
     <string name="app_icon_haze_light"></string>
     <string name="app_icon_leap_dark"></string>
     <string name="app_icon_leap_light"></string>
@@ -487,8 +487,8 @@
     <string name="app_icon_rainbow_aurora"></string>
     <string name="app_icon_rainbow_spectrum"></string>
     <string name="app_icon_static"></string>
-    <string name="app_icon_zenith_dark"></string>
-    <string name="app_icon_zenith_light"></string>
+    <string name="app_icon_zenith_dark">Grafiti</string>
+    <string name="app_icon_zenith_light">Concreto</string>
     <string name="app_icon_gradient_dark"></string>
     <string name="app_icon_gradient_light"></string>
     <string name="app_icon_train_black"></string>
@@ -497,8 +497,8 @@
     <string name="app_icon_palestine_plain">Plaine de Palestine</string>
     <string name="app_icon_palestine_white">Palestine Blanche</string>
     <string name="app_icon_palestine_flag">Drapeau de la Palestine</string>
-    <string name="app_icon_plus">Plus</string>
-    <string name="app_icon_lavender">Lavande</string>
+    <string name="app_icon_plus">Vinilo</string>
+    <string name="app_icon_lavender">Sakura</string>
     <string name="app_font_choose">Choisir un fichier de police</string>
     <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. HGZ Music le copiera dans l'espace de stockage privé de l'application.</string>
     <string name="app_font_system">Police par défaut</string>
