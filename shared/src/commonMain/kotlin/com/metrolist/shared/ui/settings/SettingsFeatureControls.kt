@@ -11,6 +11,9 @@
 
 package com.metrolist.shared.ui.settings
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -579,6 +582,16 @@ internal fun ThemeSeedColorSetting(
     }
 }
 
+private fun colorVariant(
+    hue: Float,
+    position: Float,
+): Color =
+    if (position < 0.5f) {
+        Color.hsv(hue, 0.25f + 1.5f * position, 1f)
+    } else {
+        Color.hsv(hue, 1f, 1f - (position - 0.5f) * 1.2f)
+    }
+
 @Composable
 private fun ColorSliders(
     selected: Color,
@@ -592,35 +605,53 @@ private fun ColorSliders(
             max == selected.red -> (60f * ((selected.green - selected.blue) / delta) + 360f) % 360f
             max == selected.green -> 60f * ((selected.blue - selected.red) / delta) + 120f
             else -> 60f * ((selected.red - selected.green) / delta) + 240f
+        }.coerceIn(0f, 360f)
+    val saturation = if (max == 0f) 0f else delta / max
+    val selectedPosition =
+        if (max > 0.99f) {
+            ((saturation - 0.25f) / 1.5f).coerceIn(0f, 0.5f)
+        } else {
+            (0.5f + (1f - max) / 1.2f).coerceIn(0.5f, 1f)
         }
-    val selectedSaturation = if (max == 0f) 0f else delta / max
     var hue by remember { mutableStateOf(selectedHue) }
-    var saturation by remember { mutableStateOf(selectedSaturation) }
+    var position by remember { mutableStateOf(selectedPosition) }
     LaunchedEffect(selected) {
-        if (Color.hsv(hue, saturation, 0.9f).toHexRgb() != selected.toHexRgb()) {
-            hue = selectedHue.coerceIn(0f, 360f)
-            saturation = selectedSaturation.coerceIn(0f, 1f)
+        if (colorVariant(hue, position).toHexRgb() != selected.toHexRgb()) {
+            hue = selectedHue
+            position = selectedPosition
         }
     }
-    val rainbow = List(7) { Color.hsv(it * 60f, 0.85f, 0.95f) }
+    val latestOnPick by rememberUpdatedState(onPick)
+    val pickHue = { fraction: Float ->
+        hue = fraction.coerceIn(0f, 1f) * 360f
+        latestOnPick(colorVariant(hue, position))
+    }
+    val rainbow = List(7) { Color.hsv(it * 60f, 1f, 1f) }
+    val marker = MaterialTheme.colorScheme.onSurface
     Text("Color", style = MaterialTheme.typography.labelLarge)
-    Canvas(Modifier.fillMaxWidth().height(14.dp)) {
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .pointerInput(Unit) { detectTapGestures { pickHue(it.x / size.width) } }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ -> pickHue(change.position.x / size.width) }
+            },
+    ) {
         drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(rainbow))
+        val x = size.width * hue / 360f
+        drawLine(marker, androidx.compose.ui.geometry.Offset.Zero.copy(x = x, y = 0f), androidx.compose.ui.geometry.Offset.Zero.copy(x = x, y = size.height), 4.dp.toPx())
+    }
+    Text("Variantes", style = MaterialTheme.typography.labelLarge)
+    val variants = List(11) { colorVariant(hue, it / 10f) }
+    Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+        drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(variants))
     }
     androidx.compose.material3.Slider(
-        value = hue,
+        value = position,
         onValueChange = {
-            hue = it
-            onPick(Color.hsv(hue, saturation, 0.9f))
-        },
-        valueRange = 0f..360f,
-    )
-    Text("Intensidad", style = MaterialTheme.typography.labelLarge)
-    androidx.compose.material3.Slider(
-        value = saturation,
-        onValueChange = {
-            saturation = it
-            onPick(Color.hsv(hue, saturation, 0.9f))
+            position = it
+            onPick(colorVariant(hue, it))
         },
         valueRange = 0f..1f,
     )
