@@ -644,17 +644,25 @@ private fun ColorSliders(
     }
     Text("Variantes", style = MaterialTheme.typography.labelLarge)
     val variants = List(11) { colorVariant(hue, it / 10f) }
-    Canvas(Modifier.fillMaxWidth().height(20.dp)) {
-        drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(variants))
+    val pickVariant = { fraction: Float ->
+        position = fraction.coerceIn(0f, 1f)
+        latestOnPick(colorVariant(hue, position))
     }
-    androidx.compose.material3.Slider(
-        value = position,
-        onValueChange = {
-            position = it
-            onPick(colorVariant(hue, it))
-        },
-        valueRange = 0f..1f,
-    )
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .pointerInput(Unit) { detectTapGestures { pickVariant(it.x / size.width) } }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ -> pickVariant(change.position.x / size.width) }
+            },
+    ) {
+        drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(variants))
+        val x = size.width * position
+        val top = androidx.compose.ui.geometry.Offset(x, 0f)
+        val bottom = androidx.compose.ui.geometry.Offset(x, size.height)
+        drawLine(marker, top, bottom, 4.dp.toPx())
+    }
 }
 
 private fun Color.toHexRgb(): String {
