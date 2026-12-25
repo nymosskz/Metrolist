@@ -1417,7 +1417,12 @@ fun MetrolistApp(
                                 adaptiveLayout = adaptiveLayout,
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
-                                containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
+                                containerColor =
+                                    if (pureBlack && !com.metrolist.android.ui.theme.HgzBg.active) {
+                                        Color.Black
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    },
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
                                 floatingNavigation = useFloatingNavBar,
                                 onFloatingNavigationOccupiedHeightChanged = {

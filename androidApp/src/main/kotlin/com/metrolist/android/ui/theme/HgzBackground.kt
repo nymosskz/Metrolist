@@ -1,33 +1,4 @@
-import glob, os, shutil
-
-A = 'androidApp/src/main'
-PKG = f'{A}/kotlin/com/metrolist/android/ui/theme'
-CONTROLS = 'shared/src/commonMain/kotlin/com/metrolist/shared/ui/settings/SettingsFeatureControls.kt'
-THEME = f'{PKG}/Theme.kt'
-APP = f'{A}/kotlin/com/metrolist/android/ui/MetrolistApp.kt'
-
-def read(p): return open(p, encoding='utf-8').read()
-def change(files, path, old, new):
-    s = files.get(path) or read(path)
-    if s.count(old) != 1:
-        raise SystemExit(f'No se pudo aplicar en {path} (¿ya estaba aplicado?)')
-    files[path] = s.replace(old, new)
-
-files = {}
-change(files, THEME, 'FocusOutlineProvider(enabled = isTv, content = content)',
-       'FocusOutlineProvider(enabled = isTv) { HgzBackground(content) }')
-change(files, APP, 'containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,',
-       'containerColor =\n                                    if (pureBlack && !com.metrolist.android.ui.theme.HgzBg.active) {\n'
-       '                                        Color.Black\n                                    } else {\n'
-       '                                        MaterialTheme.colorScheme.surface\n                                    },')
-call = 'ColorSliders(selectedColor) { color -> hex.setTextAndPlaceCursorAtEnd(color.toHexRgb()) }\n'
-change(files, CONTROLS, call, call + '        LocalHgzBackgroundSettings.current?.invoke()\n')
-files[CONTROLS] += '''
-val LocalHgzBackgroundSettings =
-    androidx.compose.runtime.staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
-'''
-
-NEW = '''package com.metrolist.android.ui.theme
+package com.metrolist.android.ui.theme
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -187,13 +158,3 @@ private fun HgzBackgroundSettings() {
         }
     }
 }
-'''
-
-for path, text in files.items():
-    open(path, 'w', encoding='utf-8').write(text)
-open(f'{PKG}/HgzBackground.kt', 'w', encoding='utf-8').write(NEW)
-
-# Icono de notificación
-os.remove(f'{A}/res/drawable/ic_notification.xml')
-shutil.copy('shared/src/commonMain/composeResources/drawable/logo.png', f'{A}/res/drawable-nodpi/ic_notification.png')
-print('LISTO')

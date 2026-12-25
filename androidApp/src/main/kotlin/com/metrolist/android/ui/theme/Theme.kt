@@ -176,7 +176,7 @@ fun MetrolistTheme(
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {
                 MetrolistHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
+                    FocusOutlineProvider(enabled = isTv) { HgzBackground(content) }
                 }
             }
         }
