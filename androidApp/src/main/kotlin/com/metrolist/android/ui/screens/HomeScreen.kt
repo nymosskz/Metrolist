@@ -361,18 +361,31 @@ fun HomeScreen(
                     .focusRestorer(),
             header = { horizontalShelves ->
                 item(key = "hgz_saludo") {
-                    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-                    val saludo =
-                        when (hour) {
-                            in 5..11 -> "¡Buenos días!"
-                            in 12..18 -> "¡Buenas tardes!"
-                            else -> "¡Buenas noches!"
+                    val inicio =
+                        androidx.compose.runtime.saveable.rememberSaveable { System.currentTimeMillis() }
+                    val restante = 60_000L - (System.currentTimeMillis() - inicio)
+                    val visible =
+                        androidx.compose.runtime.remember {
+                            androidx.compose.runtime.mutableStateOf(restante > 0)
                         }
-                    Text(
-                        text = "$saludo Bienvenido a HGZ Music",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
+                    androidx.compose.runtime.LaunchedEffect(Unit) {
+                        kotlinx.coroutines.delay(restante.coerceAtLeast(0L))
+                        visible.value = false
+                    }
+                    if (visible.value) {
+                        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                        val saludo =
+                            when (hour) {
+                                in 5..11 -> "¡Buenos días!"
+                                in 12..18 -> "¡Buenas tardes!"
+                                else -> "¡Buenas noches!"
+                            }
+                        Text(
+                            text = "$saludo Bienvenido a HGZ Music",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                    }
                 }
                 if (isTv) {
                     item(key = "tv_refresh") {
