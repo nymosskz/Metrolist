@@ -328,7 +328,7 @@ jobs:
       - name: Nombre HGZ
         run: |
           v=$(grep '^appVersion=' gradle.properties | cut -d= -f2)
-          for f in dist/*.apk; do mv "$f" "dist/hgz-music${v%.0}.apk"; done
+          for f in dist/*.apk; do mv "$f" dist/hgz-music.apk; done
 
       - name: Upload Android artifact
         if: inputs.assemble && inputs.upload-artifact
