@@ -153,7 +153,7 @@ private fun HgzBackgroundSettings() {
                 value = HgzBg.dim,
                 onValueChange = { HgzBg.dim = it },
                 onValueChangeFinished = { preferences(context).edit().putFloat("dim", HgzBg.dim).apply() },
-                valueRange = 0.2f..0.9f,
+                valueRange = 0f..0.95f,
             )
         }
     }
