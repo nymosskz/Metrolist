@@ -97,6 +97,7 @@ fun HgzBackground(content: @Composable () -> Unit) {
         value = withContext(Dispatchers.IO) { runCatching { loadPhoto(context) }.getOrNull() }
         HgzBg.active = value != null
     }
+    PreguntarNombre()
     CompositionLocalProvider(
         LocalInsideHgzBackground provides true,
         LocalHgzBackgroundSettings provides { HgzBackgroundSettings() },
@@ -137,6 +138,21 @@ private fun HgzBackgroundSettings() {
             }
         }
     Column {
+        val nombre =
+            androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableStateOf(
+                    preferences(context).getString("hgz_nombre", "").orEmpty(),
+                )
+            }
+        androidx.compose.material3.OutlinedTextField(
+            value = nombre.value,
+            onValueChange = {
+                nombre.value = it.take(20)
+                preferences(context).edit().putString("hgz_nombre", nombre.value).apply()
+            },
+            label = { Text("Tu nombre para el saludo") },
+            singleLine = true,
+        )
         Text("Foto de fondo", style = MaterialTheme.typography.titleMedium)
         Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
             Text("Elegir foto de fondo")
@@ -157,4 +173,46 @@ private fun HgzBackgroundSettings() {
             )
         }
     }
+}
+
+@Composable
+private fun PreguntarNombre() {
+    val context = LocalContext.current
+    val prefs = preferences(context)
+    val abierto =
+        remember {
+            mutableStateOf(
+                !prefs.getBoolean("hgz_preguntado", false) &&
+                    prefs.getString("hgz_nombre", "").isNullOrBlank(),
+            )
+        }
+    if (!abierto.value) return
+    val nombre = remember { mutableStateOf("") }
+
+    fun cerrar(valor: String) {
+        prefs
+            .edit()
+            .putString("hgz_nombre", valor.trim())
+            .putBoolean("hgz_preguntado", true)
+            .apply()
+        abierto.value = false
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { cerrar("") },
+        title = { Text("¿Cómo te llamas?") },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                value = nombre.value,
+                onValueChange = { nombre.value = it.take(20) },
+                label = { Text("Tu nombre") },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            Button(onClick = { cerrar(nombre.value) }) { Text("Guardar") }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = { cerrar("") }) { Text("Omitir") }
+        },
+    )
 }

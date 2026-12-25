@@ -363,7 +363,7 @@ fun HomeScreen(
                 item(key = "hgz_saludo") {
                     val inicio =
                         androidx.compose.runtime.saveable.rememberSaveable { System.currentTimeMillis() }
-                    val restante = 60_000L - (System.currentTimeMillis() - inicio)
+                    val restante = 20_000L - (System.currentTimeMillis() - inicio)
                     val visible =
                         androidx.compose.runtime.remember {
                             androidx.compose.runtime.mutableStateOf(restante > 0)
@@ -380,8 +380,16 @@ fun HomeScreen(
                                 in 12..18 -> "¡Buenas tardes!"
                                 else -> "¡Buenas noches!"
                             }
+                        val nombre =
+                            androidx.compose.ui.platform.LocalContext.current
+                                .getSharedPreferences("hgz", android.content.Context.MODE_PRIVATE)
+                                .getString("hgz_nombre", "")
+                                .orEmpty()
+                                .trim()
+                        val saludoConNombre =
+                            if (nombre.isEmpty()) saludo else saludo.removeSuffix("!") + ", $nombre!"
                         Text(
-                            text = "$saludo Bienvenido a HGZ Music",
+                            text = saludoConNombre,
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
