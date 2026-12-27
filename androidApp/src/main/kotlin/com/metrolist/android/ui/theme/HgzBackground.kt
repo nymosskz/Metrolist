@@ -101,6 +101,7 @@ fun HgzBackground(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalInsideHgzBackground provides true,
         LocalHgzBackgroundSettings provides { HgzBackgroundSettings() },
+        com.metrolist.shared.ui.screens.LocalHgzAboutExtra provides { HgzUpdateButton() },
     ) {
         val scheme = MaterialTheme.colorScheme
         val current = photo

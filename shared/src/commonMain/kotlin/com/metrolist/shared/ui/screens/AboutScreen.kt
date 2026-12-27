@@ -236,6 +236,8 @@ fun AboutScreen(
                 onOpenLink = openCommunityLink,
             )
 
+            LocalHgzAboutExtra.current?.invoke()
+
             CollaboratorsList(
                 contributors = listOf(AboutContributors.lead),
                 text = text,
@@ -533,3 +535,6 @@ private fun CollaboratorsList(
         }
     }
 }
+
+val LocalHgzAboutExtra =
+    androidx.compose.runtime.staticCompositionLocalOf<(@androidx.compose.runtime.Composable () -> Unit)?> { null }

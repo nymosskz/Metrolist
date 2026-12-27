@@ -1,33 +1,4 @@
-about = 'shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/AboutScreen.kt'
-theme = 'androidApp/src/main/kotlin/com/metrolist/android/ui/theme'
-files = {p: open(p, encoding='utf-8').read() for p in [about, f'{theme}/HgzBackground.kt']}
-
-def change(path, old, new):
-    assert files[path].count(old) == 1, 'No se pudo aplicar: ' + old
-    files[path] = files[path].replace(old, new)
-
-assert 'LocalHgzAboutExtra' not in files[about], 'Ya estaba aplicado'
-call = '''                onOpenLink = openCommunityLink,
-            )
-
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),'''
-change(about, call, '''                onOpenLink = openCommunityLink,
-            )
-
-            LocalHgzAboutExtra.current?.invoke()
-
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),''')
-files[about] += '''
-val LocalHgzAboutExtra =
-    androidx.compose.runtime.staticCompositionLocalOf<(@androidx.compose.runtime.Composable () -> Unit)?> { null }
-'''
-provide = 'LocalHgzBackgroundSettings provides { HgzBackgroundSettings() },\n'
-change(f'{theme}/HgzBackground.kt', provide,
-       provide + '        com.metrolist.shared.ui.screens.LocalHgzAboutExtra provides { HgzUpdateButton() },\n')
-
-UPDATE = '''package com.metrolist.android.ui.theme
+package com.metrolist.android.ui.theme
 
 import android.content.Intent
 import android.net.Uri
@@ -108,8 +79,3 @@ fun HgzUpdateButton() {
         if (message.value.isNotEmpty()) Text(message.value)
     }
 }
-'''
-for path, text in files.items():
-    open(path, 'w', encoding='utf-8').write(text)
-open(f'{theme}/HgzUpdate.kt', 'w', encoding='utf-8').write(UPDATE)
-print('LISTO')
