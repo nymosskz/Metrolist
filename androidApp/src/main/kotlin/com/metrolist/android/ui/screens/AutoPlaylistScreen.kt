@@ -182,7 +182,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AutoPlaylistScreen(
     type: String,
@@ -190,6 +189,33 @@ fun AutoPlaylistScreen(
     onArtistClick: ((String) -> Unit)? = null,
     onAlbumClick: ((String) -> Unit)? = null,
     onOpenDownloadQueue: () -> Unit = {},
+) {
+    var folderName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var folderIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    val name = folderName
+    if (type != "downloaded") {
+        HgzCollection(type, onBackClick, onArtistClick, onAlbumClick, onOpenDownloadQueue)
+    } else if (name == null) {
+        HgzDownloadFolders(onBackClick, onOpenDownloadQueue) { folder ->
+            folderIds = ArrayList(folder.ids)
+            folderName = folder.name
+        }
+    } else {
+        androidx.activity.compose.BackHandler { folderName = null }
+        val folder = remember(name, folderIds) { HgzFolder(name, folderIds.toSet()) }
+        HgzCollection(type, { folderName = null }, onArtistClick, onAlbumClick, onOpenDownloadQueue, folder)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HgzCollection(
+    type: String,
+    onBackClick: () -> Unit = {},
+    onArtistClick: ((String) -> Unit)? = null,
+    onAlbumClick: ((String) -> Unit)? = null,
+    onOpenDownloadQueue: () -> Unit = {},
+    hgzFolder: HgzFolder? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val database: MusicDatabase = koinInject()
@@ -212,7 +238,7 @@ fun AutoPlaylistScreen(
     val playlistTitles =
         mapOf(
             "liked" to stringResource(Res.string.liked_songs),
-            "downloaded" to stringResource(Res.string.filter_downloaded),
+            "downloaded" to (hgzFolder?.name ?: stringResource(Res.string.filter_downloaded)),
             "top100" to stringResource(Res.string.my_top_100),
             "cached" to stringResource(Res.string.cached_playlist),
             "uploaded" to stringResource(Res.string.uploaded_playlist_name),
@@ -598,7 +624,9 @@ fun AutoPlaylistScreen(
             }
 
             "downloaded" -> {
-                database.dao().cachedAudioByKind(KIND_DOWNLOAD).collectLatest { downloadedSongs ->
+                database.dao().cachedAudioByKind(KIND_DOWNLOAD).collectLatest { all ->
+                    val downloadedSongs =
+                        if (hgzFolder == null) all else all.filter { it.songId in hgzFolder.ids }
                     val storedSongs =
                         withContext(Dispatchers.IO) {
                             database.dao().getSongsByIds(downloadedSongs.map { it.songId }).associateBy { it.id }
@@ -1287,7 +1315,11 @@ fun AutoPlaylistScreen(
                         scope.launch {
                             val removed =
                                 if (currentType == "downloaded") {
-                                    songDownloadManager.clearDownloads()
+                                    if (hgzFolder == null) {
+                                        songDownloadManager.clearDownloads()
+                                    } else {
+                                        songs.toList().filterNot { songDownloadManager.removeDownload(it) }.isEmpty()
+                                    }
                                 } else {
                                     audioCacheManager.clearCache()
                                 }

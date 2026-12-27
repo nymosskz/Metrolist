@@ -1,64 +1,4 @@
-base = 'androidApp/src/main/kotlin/com/metrolist/android/ui/screens'
-screen = f'{base}/AutoPlaylistScreen.kt'
-s = open(screen, encoding='utf-8').read()
-
-def change(old, new):
-    global s
-    assert s.count(old) == 1, 'No se pudo aplicar (¿ya estaba aplicado?): ' + old
-    s = s.replace(old, new)
-
-change('''@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AutoPlaylistScreen(
-    type: String,''', '''@Composable
-fun AutoPlaylistScreen(
-    type: String,
-    onBackClick: () -> Unit = {},
-    onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
-    onOpenDownloadQueue: () -> Unit = {},
-) {
-    var folderName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-    var folderIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ArrayList<String>()) }
-    val name = folderName
-    if (type != "downloaded") {
-        HgzCollection(type, onBackClick, onArtistClick, onAlbumClick, onOpenDownloadQueue)
-    } else if (name == null) {
-        HgzDownloadFolders(onBackClick, onOpenDownloadQueue) { folder ->
-            folderIds = ArrayList(folder.ids)
-            folderName = folder.name
-        }
-    } else {
-        androidx.activity.compose.BackHandler { folderName = null }
-        val folder = remember(name, folderIds) { HgzFolder(name, folderIds.toSet()) }
-        HgzCollection(type, { folderName = null }, onArtistClick, onAlbumClick, onOpenDownloadQueue, folder)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HgzCollection(
-    type: String,''')
-change('''    onOpenDownloadQueue: () -> Unit = {},
-) {
-    val playerConnection''', '''    onOpenDownloadQueue: () -> Unit = {},
-    hgzFolder: HgzFolder? = null,
-) {
-    val playerConnection''')
-change('"downloaded" to stringResource(Res.string.filter_downloaded),',
-       '"downloaded" to (hgzFolder?.name ?: stringResource(Res.string.filter_downloaded)),')
-change('database.dao().cachedAudioByKind(KIND_DOWNLOAD).collectLatest { downloadedSongs ->',
-       '''database.dao().cachedAudioByKind(KIND_DOWNLOAD).collectLatest { all ->
-                    val downloadedSongs =
-                        if (hgzFolder == null) all else all.filter { it.songId in hgzFolder.ids }''')
-# Dentro de una carpeta, "quitar todo" solo borra esa carpeta
-change('songDownloadManager.clearDownloads()', '''if (hgzFolder == null) {
-                                        songDownloadManager.clearDownloads()
-                                    } else {
-                                        songs.toList().filterNot { songDownloadManager.removeDownload(it) }.isEmpty()
-                                    }''')
-
-FOLDERS = '''package com.metrolist.android.ui.screens
+package com.metrolist.android.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -205,10 +145,3 @@ fun HgzDownloadFolders(
         }
     }
 }
-'''
-imports = [l for l in s.split('\n') if 'DownloadQueuePanel' in l and l.startswith('import ')]
-if imports:
-    FOLDERS = FOLDERS.replace('import coil3.compose.AsyncImage\n', 'import coil3.compose.AsyncImage\n' + imports[0] + '\n')
-open(screen, 'w', encoding='utf-8').write(s)
-open(f'{base}/HgzDownloads.kt', 'w', encoding='utf-8').write(FOLDERS)
-print('LISTO')
