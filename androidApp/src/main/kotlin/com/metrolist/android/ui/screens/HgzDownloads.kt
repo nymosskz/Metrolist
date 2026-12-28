@@ -89,6 +89,27 @@ private suspend fun buildFolders(
             used += present
         }
     }
+    // Listas y mixes que la app ya recuerda como descargados
+    for (id in com.metrolist.shared.storage.DownloadedPlaylists.ids()) {
+        val entity = database.dao().findPlaylistEntity(id)
+        var ids =
+            database
+                .dao()
+                .playlistSongs(entity?.id ?: id)
+                .first()
+                .map { it.song.id }
+                .toSet()
+        if (ids.isEmpty()) {
+            ids = runCatching { GlobalYouTubeRepository.instance.playlistSongIds(id) }.getOrDefault(emptySet())
+        }
+        val present = ids.filter { it in downloaded }.toSet()
+        val name = entity?.name ?: "Mix descargado"
+        if (present.size >= 2 && folders.none { it.ids == present || (entity != null && it.name == name) }) {
+            val cover = entity?.thumbnailUrl ?: downloaded[present.first()]?.thumbnail
+            folders += HgzFolder(name, present, "Lista", cover)
+            used += present
+        }
+    }
     songs
         .filter { !it.album?.name.isNullOrBlank() }
         .groupBy { it.album?.name.orEmpty() to it.artists.firstOrNull()?.name }
