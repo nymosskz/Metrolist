@@ -111,7 +111,7 @@ private suspend fun buildFolders(
         }
     }
     songs
-        .filter { !it.album?.name.isNullOrBlank() }
+        .filter { (it.album?.name?.trim()?.length ?: 0) > 1 }
         .groupBy { it.album?.name.orEmpty() to it.artists.firstOrNull()?.name }
         .values
         .filter { group -> group.size >= 2 && group.any { it.id !in used } }

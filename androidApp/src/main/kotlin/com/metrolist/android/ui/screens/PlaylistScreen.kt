@@ -621,6 +621,28 @@ fun PlaylistScreen(
         downloadManager.downloadMissing(songs, playlistId)
     }
 
+    LaunchedEffect(playlistInfo, songs, downloadedSongIds) {
+        val info = playlistInfo ?: return@LaunchedEffect
+        if (info.isLocal || info.id in setOf("liked", "downloaded", "LP_LIKED", "LP_DOWNLOADED", "LM")) return@LaunchedEffect
+        val ids = songs.map { it.id }.distinct()
+        val downloaded = ids.count { it in downloadedSongIds }
+        if (downloaded < 2 || downloaded * 5 < ids.size * 4) return@LaunchedEffect
+        val prefs = context.getSharedPreferences("hgz_listas", android.content.Context.MODE_PRIVATE)
+        val previous =
+            prefs.getString(info.id, null)?.let { saved ->
+                runCatching {
+                    val array = org.json.JSONObject(saved).getJSONArray("canciones")
+                    List(array.length()) { array.getString(it) }
+                }.getOrNull()
+            }
+        val lista =
+            org.json.JSONObject()
+                .put("nombre", info.title)
+                .put("portada", info.thumbnail.orEmpty())
+                .put("canciones", org.json.JSONArray((previous.orEmpty() + ids).distinct()))
+        prefs.edit().putString(info.id, lista.toString()).apply()
+    }
+
     val artworkLookahead = PLAYLIST_ARTWORK_PREFETCH_COUNT
     val currentPresentation by rememberUpdatedState(presentation)
     LaunchedEffect(playlistId, imageLoader, context, artworkLookahead) {
