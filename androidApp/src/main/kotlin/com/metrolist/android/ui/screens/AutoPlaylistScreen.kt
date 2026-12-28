@@ -192,6 +192,7 @@ fun AutoPlaylistScreen(
 ) {
     var folderName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     var folderIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    var folderCover by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val name = folderName
     if (type != "downloaded") {
         HgzCollection(type, onBackClick, onArtistClick, onAlbumClick, onOpenDownloadQueue)
@@ -199,10 +200,11 @@ fun AutoPlaylistScreen(
         HgzDownloadFolders(onBackClick, onOpenDownloadQueue) { folder ->
             folderIds = ArrayList(folder.ids)
             folderName = folder.name
+            folderCover = folder.cover.orEmpty()
         }
     } else {
         androidx.activity.compose.BackHandler { folderName = null }
-        val folder = remember(name, folderIds) { HgzFolder(name, folderIds.toSet()) }
+        val folder = remember(name, folderIds) { HgzFolder(name, folderIds.toSet(), cover = folderCover.ifEmpty { null }) }
         HgzCollection(type, { folderName = null }, onArtistClick, onAlbumClick, onOpenDownloadQueue, folder)
     }
 }
@@ -921,8 +923,8 @@ private fun HgzCollection(
                         PlaylistItem(
                             id = currentType,
                             title = autoPlaylistTitle(currentType),
-                            thumbnail = collectionCovers[currentType],
-                            customThumbnail = collectionCovers[currentType],
+                            thumbnail = hgzFolder?.cover ?: collectionCovers[currentType],
+                            customThumbnail = hgzFolder?.cover ?: collectionCovers[currentType],
                         ),
                     emptyContent =
                         if (currentType == "downloaded" && downloadFilterState.playlist != null) {
@@ -1047,7 +1049,7 @@ private fun HgzCollection(
                             content = content,
                         )
                     },
-                    cover = libraryCover(currentType).takeIf { collectionCovers[currentType] == null },
+                    cover = libraryCover(currentType).takeIf { hgzFolder?.cover == null && collectionCovers[currentType] == null },
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {
