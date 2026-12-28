@@ -82,8 +82,11 @@ private suspend fun buildFolders(
         val lista = runCatching { org.json.JSONObject(entry as String) }.getOrNull() ?: continue
         val canciones = lista.getJSONArray("canciones")
         val present = (0 until canciones.length()).map { canciones.getString(it) }.filter { it in downloaded }.toSet()
-        val name = lista.getString("nombre")
-        if (present.size >= 2 && folders.none { it.name == name }) {
+        val name =
+            lista.optString("nombre").ifEmpty {
+                database.dao().findPlaylistEntity(lista.optString("id"))?.name ?: "Lista descargada"
+            }
+        if (present.size >= 2 && folders.none { it.ids == present || (it.name == name && name != "Lista descargada") }) {
             val cover = lista.optString("portada").ifEmpty { downloaded[present.first()]?.thumbnail }
             folders += HgzFolder(name, present, "Lista", cover)
             used += present

@@ -167,6 +167,7 @@ class SongDownloadManager(
                     .filter { it.id.isNotBlank() }
                     .distinctBy { it.id }
                     .filterNot { it.id in downloadedIds }
+            if (playlistId != null) HgzListas.save(context, playlistId, songs.map { it.id })
             val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId))
             persistence.flush()
             if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
@@ -178,6 +179,7 @@ class SongDownloadManager(
         playlistId: String,
     ): Int {
         val subscription = DownloadedPlaylists.subscription(playlistId) ?: return 0
+        HgzListas.save(context, playlistId, songs.map { it.id })
         return enqueueMissingTracked(songs, subscription, synchronized(queueLock) { cancellationRevision })
     }
 

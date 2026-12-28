@@ -178,16 +178,9 @@ internal fun rememberMediaDownloadAction(
                                         loadSongs()
                                     }
                                 if (item is PlaylistItem && !item.id.startsWith("auto:")) {
-                                    val lista =
-                                        org.json.JSONObject()
-                                            .put("nombre", item.title)
-                                            .put("portada", item.thumbnail.orEmpty())
-                                            .put("canciones", org.json.JSONArray(songs.map { it.id }))
-                                    context
-                                        .getSharedPreferences("hgz_listas", android.content.Context.MODE_PRIVATE)
-                                        .edit()
-                                        .putString(item.id, lista.toString())
-                                        .apply()
+                                    com.metrolist.android.playback.HgzListas.save(
+                                        context, item.id, songs.map { it.id }, item.title, item.thumbnail,
+                                    )
                                 }
                                 val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
                                 Toast
