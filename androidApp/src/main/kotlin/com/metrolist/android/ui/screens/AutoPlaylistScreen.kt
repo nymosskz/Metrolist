@@ -219,6 +219,7 @@ private fun HgzCollection(
     onOpenDownloadQueue: () -> Unit = {},
     hgzFolder: HgzFolder? = null,
 ) {
+    val hgzContext = androidx.compose.ui.platform.LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val database: MusicDatabase = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
@@ -1320,7 +1321,24 @@ private fun HgzCollection(
                                     if (hgzFolder == null) {
                                         songDownloadManager.clearDownloads()
                                     } else {
-                                        songs.toList().filterNot { songDownloadManager.removeDownload(it) }.isEmpty()
+                                        val prefs = hgzContext.getSharedPreferences("hgz_listas", android.content.Context.MODE_PRIVATE)
+                                        val shared = mutableSetOf<String>()
+                                        prefs.all.forEach { (key, value) ->
+                                            val list =
+                                                runCatching { org.json.JSONObject(value as String) }.getOrNull()
+                                                    ?: return@forEach
+                                            if (list.optString("nombre") == hgzFolder.name) {
+                                                prefs.edit().remove(key).apply()
+                                            } else {
+                                                val ids = list.getJSONArray("canciones")
+                                                repeat(ids.length()) { shared += ids.getString(it) }
+                                            }
+                                        }
+                                        songs
+                                            .toList()
+                                            .filter { it.id !in shared }
+                                            .filterNot { songDownloadManager.removeDownload(it) }
+                                            .isEmpty()
                                     }
                                 } else {
                                     audioCacheManager.clearCache()

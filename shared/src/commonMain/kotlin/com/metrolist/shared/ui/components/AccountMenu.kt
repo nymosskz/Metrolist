@@ -365,6 +365,13 @@ internal fun AccountMenuContent(
         afterMenuContent?.invoke(this, onDismiss)
 
         Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            com.metrolist.shared.ui.screens.LocalHgzAboutExtra.current?.invoke()
+        }
+
+        Column(
             modifier = Modifier.fillMaxWidth().expressiveEntrance(4).padding(top = 4.dp, bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
