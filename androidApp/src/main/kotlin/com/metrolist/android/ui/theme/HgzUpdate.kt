@@ -3,6 +3,7 @@ package com.metrolist.android.ui.theme
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,7 @@ private fun numbers(version: String): Int {
 }
 
 // Devuelve la versión publicada y su enlace, o null si aún no hay ningún Release
-private fun latestRelease(): Pair<String, String>? {
+private fun latestRelease(): Triple<String, String, String>? {
     val connection = URL(LATEST).openConnection() as HttpURLConnection
     connection.connectTimeout = 10_000
     connection.readTimeout = 10_000
@@ -40,7 +41,8 @@ private fun latestRelease(): Pair<String, String>? {
             val asset = assets.getJSONObject(index)
             if (asset.getString("name").endsWith(".apk")) link = asset.getString("browser_download_url")
         }
-        return json.getString("tag_name") to link
+        val notes = json.optString("body").takeIf { it != "null" }.orEmpty()
+        return Triple(json.getString("tag_name"), link, notes.replace("**", "").replace("#", "").trim())
     } finally {
         connection.disconnect()
     }
@@ -52,6 +54,7 @@ fun HgzUpdateButton() {
     val scope = rememberCoroutineScope()
     val message = remember { mutableStateOf("") }
     val link = remember { mutableStateOf<String?>(null) }
+    val notes = remember { mutableStateOf<String?>(null) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Button(onClick = {
             val download = link.value
@@ -87,6 +90,7 @@ fun HgzUpdateButton() {
                             result.isFailure -> "No se pudo comprobar. Revisa tu conexión."
                             release != null && numbers(release.first) > numbers(BuildConfig.VERSION_NAME) -> {
                                 link.value = release.second
+                                notes.value = release.third.ifEmpty { "Mejoras y correcciones." }
                                 "Hay una nueva versión: " + release.first.removePrefix("hgz-")
                             }
                             else -> "Ya tienes la última versión"
@@ -97,6 +101,21 @@ fun HgzUpdateButton() {
             Text(if (link.value == null) "Buscar actualizaciones" else "Descargar actualización")
         }
         if (message.value.isNotEmpty()) Text(message.value)
+    }
+    val news = notes.value
+    if (news != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { notes.value = null },
+            title = { Text("Novedades") },
+            text = {
+                Column(
+                    androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                ) { Text(news) }
+            },
+            confirmButton = {
+                Button(onClick = { notes.value = null }) { Text("Entendido") }
+            },
+        )
     }
 }
 

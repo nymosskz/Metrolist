@@ -1,5 +1,20 @@
 package com.metrolist.android.ui.theme
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -44,6 +59,9 @@ object HgzBg {
     var version by mutableIntStateOf(0)
     var active by mutableStateOf(false)
     var dim by mutableFloatStateOf(-1f)
+    var zoom by mutableFloatStateOf(1f)
+    var x by mutableFloatStateOf(0f)
+    var y by mutableFloatStateOf(0f)
 }
 
 private val LocalInsideHgzBackground = staticCompositionLocalOf { false }
@@ -92,7 +110,13 @@ fun HgzBackground(content: @Composable () -> Unit) {
         return
     }
     val context = LocalContext.current
-    if (HgzBg.dim < 0f) HgzBg.dim = preferences(context).getFloat("dim", 0.55f)
+    if (HgzBg.dim < 0f) {
+        val saved = preferences(context)
+        HgzBg.dim = saved.getFloat("dim", 0.55f)
+        HgzBg.zoom = saved.getFloat("zoom", 1f)
+        HgzBg.x = saved.getFloat("x", 0f)
+        HgzBg.y = saved.getFloat("y", 0f)
+    }
     val photo by produceState<Bitmap?>(initialValue = null, key1 = HgzBg.version) {
         value = withContext(Dispatchers.IO) { runCatching { loadPhoto(context) }.getOrNull() }
         HgzBg.active = value != null
@@ -108,7 +132,7 @@ fun HgzBackground(content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize().background(scheme.surface)) {
             if (current != null) {
                 val image = remember(current) { current.asImageBitmap() }
-                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                HgzPhoto(image)
                 Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = HgzBg.dim)))
             }
             val themed =
@@ -126,54 +150,140 @@ fun HgzBackground(content: @Composable () -> Unit) {
 }
 
 @Composable
+private fun HgzPhoto(image: androidx.compose.ui.graphics.ImageBitmap) {
+    Image(
+        bitmap = image,
+        contentDescription = null,
+        modifier =
+            Modifier.fillMaxSize().graphicsLayer {
+                scaleX = HgzBg.zoom
+                scaleY = HgzBg.zoom
+                transformOrigin = TransformOrigin((HgzBg.x + 1f) / 2f, (HgzBg.y + 1f) / 2f)
+            },
+        contentScale = ContentScale.Crop,
+        alignment = BiasAlignment(HgzBg.x, HgzBg.y),
+    )
+}
+
+@Composable
 private fun HgzBackgroundSettings() {
     val context = LocalContext.current
+    val photoOpen = remember { mutableStateOf(false) }
+    val nameOpen = remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Personalización", style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(onClick = { nameOpen.value = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Tu nombre para el saludo")
+        }
+        OutlinedButton(onClick = { photoOpen.value = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Foto de fondo")
+        }
+    }
+    if (photoOpen.value) HgzPhotoDialog { photoOpen.value = false }
+    if (nameOpen.value) {
+        val name = remember { mutableStateOf(preferences(context).getString("hgz_nombre", "").orEmpty()) }
+        AlertDialog(
+            onDismissRequest = { nameOpen.value = false },
+            title = { Text("Tu nombre") },
+            text = {
+                OutlinedTextField(value = name.value, onValueChange = { name.value = it.take(20) }, singleLine = true)
+            },
+            confirmButton = {
+                Button(onClick = {
+                    preferences(context).edit().putString("hgz_nombre", name.value.trim()).apply()
+                    nameOpen.value = false
+                }) { Text("Guardar") }
+            },
+            dismissButton = { TextButton(onClick = { nameOpen.value = false }) { Text("Cancelar") } },
+        )
+    }
+}
+
+@Composable
+private fun HgzSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onChange: (Float) -> Unit,
+) {
+    Text(label)
+    Slider(value = value, onValueChange = onChange, valueRange = range)
+}
+
+@Composable
+private fun HgzPhotoDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val before = remember { listOf(HgzBg.dim, HgzBg.zoom, HgzBg.x, HgzBg.y) }
+    val photo by produceState<Bitmap?>(initialValue = null, key1 = HgzBg.version) {
+        value = withContext(Dispatchers.IO) { runCatching { loadPhoto(context) }.getOrNull() }
+    }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
                 scope.launch {
                     withContext(Dispatchers.IO) { runCatching { savePhoto(context, uri) } }
+                    HgzBg.zoom = 1f
+                    HgzBg.x = 0f
+                    HgzBg.y = 0f
                     HgzBg.version++
                 }
             }
         }
-    Column {
-        val nombre =
-            androidx.compose.runtime.remember {
-                androidx.compose.runtime.mutableStateOf(
-                    preferences(context).getString("hgz_nombre", "").orEmpty(),
-                )
-            }
-        androidx.compose.material3.OutlinedTextField(
-            value = nombre.value,
-            onValueChange = {
-                nombre.value = it.take(20)
-                preferences(context).edit().putString("hgz_nombre", nombre.value).apply()
-            },
-            label = { Text("Tu nombre para el saludo") },
-            singleLine = true,
-        )
-        Text("Foto de fondo", style = MaterialTheme.typography.titleMedium)
-        Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-            Text("Elegir foto de fondo")
-        }
-        if (HgzBg.active) {
-            OutlinedButton(onClick = {
-                photoFile(context).delete()
-                HgzBg.version++
-            }) {
-                Text("Quitar foto")
-            }
-            Text("Oscuridad")
-            Slider(
-                value = HgzBg.dim,
-                onValueChange = { HgzBg.dim = it },
-                onValueChangeFinished = { preferences(context).edit().putFloat("dim", HgzBg.dim).apply() },
-                valueRange = 0f..0.95f,
-            )
-        }
+
+    fun cancel() {
+        HgzBg.dim = before[0]
+        HgzBg.zoom = before[1]
+        HgzBg.x = before[2]
+        HgzBg.y = before[3]
+        onClose()
     }
+    AlertDialog(
+        onDismissRequest = { cancel() },
+        title = { Text("Foto de fondo") },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val current = photo
+                if (current != null) {
+                    Box(Modifier.size(135.dp, 240.dp).clipToBounds()) {
+                        HgzPhoto(remember(current) { current.asImageBitmap() })
+                    }
+                }
+                Button(
+                    onClick = {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Elegir foto") }
+                if (current != null) {
+                    HgzSlider("Opacidad de la foto", 1f - HgzBg.dim, 0.05f..1f) { HgzBg.dim = 1f - it }
+                    HgzSlider("Zoom", HgzBg.zoom, 1f..3f) { HgzBg.zoom = it }
+                    HgzSlider("Mover a los lados", HgzBg.x, -1f..1f) { HgzBg.x = it }
+                    HgzSlider("Mover arriba y abajo", HgzBg.y, -1f..1f) { HgzBg.y = it }
+                    TextButton(onClick = {
+                        photoFile(context).delete()
+                        HgzBg.version++
+                    }) { Text("Quitar foto") }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                preferences(context)
+                    .edit()
+                    .putFloat("dim", HgzBg.dim)
+                    .putFloat("zoom", HgzBg.zoom)
+                    .putFloat("x", HgzBg.x)
+                    .putFloat("y", HgzBg.y)
+                    .apply()
+                onClose()
+            }) { Text("Aceptar") }
+        },
+        dismissButton = { TextButton(onClick = { cancel() }) { Text("Cancelar") } },
+    )
 }
 
 @Composable

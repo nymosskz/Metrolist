@@ -88,6 +88,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
+        if (host.platform != SettingsPlatform.DESKTOP) {
+            group("hgz", "HGZ Music") {
+                custom(
+                    id = "hgzPersonal",
+                    title = "Personalización",
+                    description = "Tu nombre y tu foto de fondo",
+                ) {
+                    LocalHgzBackgroundSettings.current?.invoke()
+                }
+            }
+        }
         group("theme", stringResource(Res.string.appearance_theme)) {
             choice(
                 id = "themeMode",

@@ -529,7 +529,6 @@ internal fun ThemeSeedColorSetting(
             }
         }
         ColorSliders(selectedColor) { color -> hex.setTextAndPlaceCursorAtEnd(color.toHexRgb()) }
-        LocalHgzBackgroundSettings.current?.invoke()
 
         val hexText = hex.text.toString()
         val isFullValidHex = hexText.length == 6 && hexText.toLongOrNull(16) != null
